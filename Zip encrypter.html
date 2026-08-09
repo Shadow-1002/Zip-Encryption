@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES-256 ZIP Encryptor</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 24px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #0f1117;
+        color: #f4f4f5;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 720px;
+    }
+
+    .card {
+        padding: 32px;
+        background: #181b23;
+        border: 1px solid #2b303b;
+        border-radius: 18px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+        margin-bottom: 28px;
+        text-align: center;
+    }
+
+    .lock {
+        margin-bottom: 10px;
+        font-size: 48px;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: 30px;
+    }
+
+    .subtitle {
+        margin-top: 10px;
+        color: #9ca3af;
+        line-height: 1.5;
+    }
+
+    .drop-zone {
+        margin-bottom: 20px;
+        padding: 35px 20px;
+        text-align: center;
+        background: #12151c;
+        border: 2px dashed #3b4250;
+        border-radius: 14px;
+        transition: 0.2s ease;
+    }
+
+    .drop-zone.dragover {
+        background: #191d2b;
+        border-color: #6875f5;
+        transform: scale(1.01);
+    }
+
+    .drop-icon {
+        margin-bottom: 12px;
+        font-size: 42px;
+    }
+
+    .drop-title {
+        margin-bottom: 7px;
+        font-size: 17px;
+        font-weight: bold;
+    }
+
+    .drop-subtitle {
+        margin-bottom: 18px;
+        color: #8f98a8;
+        font-size: 14px;
+    }
+
+    .choose-button {
+        display: inline-block;
+        padding: 11px 20px;
+        background: #6875f5;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .choose-button:hover {
+        background: #5865e8;
+        transform: translateY(-1px);
+    }
+
+    #fileInput {
+        display: none;
+    }
+
+    .file-list {
+        display: none;
+        margin-bottom: 22px;
+    }
+
+    .file-list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .file-list-header strong {
+        font-size: 15px;
+    }
+
+    .file-count {
+        color: #8f98a8;
+        font-size: 13px;
+    }
+
+    .files {
+        max-height: 220px;
+        overflow-y: auto;
+        background: #12151c;
+        border: 1px solid #2b303b;
+        border-radius: 10px;
+    }
+
+    .file-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 12px;
+        border-bottom: 1px solid #242934;
+    }
+
+    .file-item:last-child {
+        border-bottom: none;
+    }
+
+    .file-icon {
+        flex-shrink: 0;
+        font-size: 21px;
+    }
+
+    .file-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .file-name {
+        overflow: hidden;
+        font-size: 14px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .file-size {
+        margin-top: 3px;
+        color: #7f8796;
+        font-size: 12px;
+    }
+
+    .remove-file {
+        padding: 5px 8px;
+        background: transparent;
+        color: #9ca3af;
+        border: none;
+        border-radius: 6px;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .remove-file:hover {
+        background: #32191d;
+        color: #ff858f;
+    }
+
+    .field {
+        margin-bottom: 18px;
+    }
+
+    .input-label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+        width: 100%;
+        padding: 13px 14px;
+        background: #11141a;
+        color: white;
+        border: 1px solid #343a47;
+        border-radius: 10px;
+        outline: none;
+        font-size: 15px;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+        border-color: #6875f5;
+    }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+    .password-wrapper input {
+        padding-right: 50px;
+    }
+
+    .show-password {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        padding: 0;
+        background: transparent;
+        color: #9ca3af;
+        border: none;
+        font-size: 18px;
+        cursor: pointer;
+        transform: translateY(-50%);
+    }
+
+    .encrypt-button {
+        width: 100%;
+        padding: 15px;
+        background: #6875f5;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .encrypt-button:hover:not(:disabled) {
+        background: #5865e8;
+        transform: translateY(-1px);
+    }
+
+    .encrypt-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .progress-container {
+        display: none;
+        margin-top: 18px;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        overflow: hidden;
+        background: #292e38;
+        border-radius: 20px;
+    }
+
+    .progress {
+        width: 0%;
+        height: 100%;
+        background: #6875f5;
+        transition: width 0.15s ease;
+    }
+
+    .progress-text {
+        margin-top: 8px;
+        color: #9ca3af;
+        text-align: center;
+        font-size: 12px;
+    }
+
+    .status {
+        display: none;
+        margin-top: 18px;
+        padding: 13px;
+        border-radius: 10px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .status.info {
+        display: block;
+        background: #18233a;
+        color: #cbd8ff;
+        border: 1px solid #2c4370;
+    }
+
+    .status.success {
+        display: block;
+        background: #132b21;
+        color: #a7f3c8;
+        border: 1px solid #236345;
+    }
+
+    .status.error {
+        display: block;
+        background: #32191d;
+        color: #ffc1c8;
+        border: 1px solid #71303a;
+    }
+
+    .download-button {
+        display: none;
+        width: 100%;
+        margin-top: 12px;
+        padding: 14px;
+        background: #1f9d68;
+        color: white;
+        border-radius: 10px;
+        text-align: center;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .download-button:hover {
+        background: #18875a;
+    }
+
+    .security-note {
+        margin-top: 22px;
+        padding: 13px;
+        background: #12151c;
+        color: #8f98a8;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 600px) {
+        .card {
+            padding: 22px;
+        }
+
+        h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+
+        <div class="header">
+            <div class="lock">🔐</div>
+            <h1>AES-256 ZIP Encryptor</h1>
+
+            <div class="subtitle">
+                Encrypt your files into a password-protected ZIP.
+            </div>
+        </div>
+
+        <div class="drop-zone" id="dropZone">
+            <div class="drop-icon">📁</div>
+
+            <div class="drop-title">
+                Select your files
+            </div>
+
+            <div class="drop-subtitle">
+                Drag &amp; drop files here or choose them manually
+            </div>
+
+            <button
+                type="button"
+                class="choose-button"
+                id="chooseButton"
+            >
+                Choose Files
+            </button>
+        </div>
+
+        <input
+            type="file"
+            id="fileInput"
+            multiple
+        >
+
+        <div class="file-list" id="fileList">
+            <div class="file-list-header">
+                <strong>Selected Files</strong>
+                <span class="file-count" id="fileCount">
+                    0 files
+                </span>
+            </div>
+
+            <div class="files" id="files"></div>
+        </div>
+
+        <div class="field">
+            <label class="input-label" for="zipName">
+                ZIP filename
+            </label>
+
+            <input
+                type="text"
+                id="zipName"
+                value="encrypted-files.zip"
+                maxlength="100"
+            >
+        </div>
+
+        <div class="field">
+            <label class="input-label" for="password">
+                Password
+            </label>
+
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter a strong password"
+                    autocomplete="new-password"
+                >
+
+                <button
+                    type="button"
+                    class="show-password"
+                    id="showPassword"
+                    aria-label="Show password"
+                >
+                    👁
+                </button>
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="input-label" for="confirmPassword">
+                Confirm Password
+            </label>
+
+            <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Enter the password again"
+                autocomplete="new-password"
+            >
+        </div>
+
+        <button
+            type="button"
+            class="encrypt-button"
+            id="encryptButton"
+            disabled
+        >
+            🔒 Encrypt &amp; Create ZIP
+        </button>
+
+        <div
+            class="progress-container"
+            id="progressContainer"
+        >
+            <div class="progress-bar">
+                <div
+                    class="progress"
+                    id="progress"
+                ></div>
+            </div>
+
+            <div
+                class="progress-text"
+                id="progressText"
+            >
+                Preparing...
+            </div>
+        </div>
+
+        <div
+            class="status"
+            id="status"
+        ></div>
+
+        <a
+            class="download-button"
+            id="downloadButton"
+            download
+        >
+            ⬇️ Download Encrypted ZIP
+        </a>
+
+        <div class="security-note">
+            🔐 <strong>AES-256 encryption</strong><br>
+            Your files are processed locally in your browser.
+            They are not uploaded to a server by this tool.
+        </div>
+    </div>
+</div>
+
+<!--
+    Load zip.js as a normal script instead of an ES module.
+    This prevents the application event handlers from being
+    blocked if the module import fails.
+-->
+<script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.8.15/dist/zip.min.js"></script>
+
+<script>
+    "use strict";
+
+    const fileInput = document.getElementById("fileInput");
+    const chooseButton = document.getElementById("chooseButton");
+    const dropZone = document.getElementById("dropZone");
+    const fileList = document.getElementById("fileList");
+    const filesContainer = document.getElementById("files");
+    const fileCount = document.getElementById("fileCount");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput =
+        document.getElementById("confirmPassword");
+    const zipNameInput = document.getElementById("zipName");
+    const encryptButton =
+        document.getElementById("encryptButton");
+    const showPasswordButton =
+        document.getElementById("showPassword");
+    const statusBox = document.getElementById("status");
+    const progressContainer =
+        document.getElementById("progressContainer");
+    const progressBar =
+        document.getElementById("progress");
+    const progressText =
+        document.getElementById("progressText");
+    const downloadButton =
+        document.getElementById("downloadButton");
+
+    let selectedFiles = [];
+    let downloadUrl = null;
+
+    // -----------------------------
+    // FILE SELECTION
+    // -----------------------------
+
+    chooseButton.addEventListener("click", () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener("change", event => {
+        addFiles(event.target.files);
+
+        // Allows the same file to be selected again.
+        fileInput.value = "";
+    });
+
+    // -----------------------------
+    // DRAG & DROP
+    // -----------------------------
+
+    dropZone.addEventListener("dragover", event => {
+        event.preventDefault();
+        dropZone.classList.add("dragover");
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("dragover");
+    });
+
+    dropZone.addEventListener("drop", event => {
+        event.preventDefault();
+        dropZone.classList.remove("dragover");
+
+        addFiles(event.dataTransfer.files);
+    });
+
+    // -----------------------------
+    // ADD FILES
+    // -----------------------------
+
+    function addFiles(fileListObject) {
+        if (!fileListObject) {
+            return;
+        }
+
+        for (const file of fileListObject) {
+            const duplicate = selectedFiles.some(
+                existingFile =>
+                    existingFile.name === file.name &&
+                    existingFile.size === file.size &&
+                    existingFile.lastModified ===
+                        file.lastModified
+            );
+
+            if (!duplicate) {
+                selectedFiles.push(file);
+            }
+        }
+
+        updateFileList();
+        updateButton();
+    }
+
+    // -----------------------------
+    // FILE LIST
+    // -----------------------------
+
+    function updateFileList() {
+        filesContainer.innerHTML = "";
+
+        if (selectedFiles.length === 0) {
+            fileList.style.display = "none";
+            fileCount.textContent = "0 files";
+            return;
+        }
+
+        fileList.style.display = "block";
+
+        fileCount.textContent =
+            selectedFiles.length === 1
+                ? "1 file"
+                : `${selectedFiles.length} files`;
+
+        selectedFiles.forEach((file, index) => {
+            const row = document.createElement("div");
+            row.className = "file-item";
+
+            const icon = document.createElement("div");
+            icon.className = "file-icon";
+            icon.textContent = "📄";
+
+            const info = document.createElement("div");
+            info.className = "file-info";
+
+            const name = document.createElement("div");
+            name.className = "file-name";
+            name.textContent = file.name;
+
+            const size = document.createElement("div");
+            size.className = "file-size";
+            size.textContent = formatBytes(file.size);
+
+            info.appendChild(name);
+            info.appendChild(size);
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove-file";
+            remove.textContent = "✕";
+            remove.title = "Remove file";
+            remove.setAttribute(
+                "aria-label",
+                `Remove ${file.name}`
+            );
+
+            remove.addEventListener("click", () => {
+                selectedFiles.splice(index, 1);
+                updateFileList();
+                updateButton();
+            });
+
+            row.appendChild(icon);
+            row.appendChild(info);
+            row.appendChild(remove);
+
+            filesContainer.appendChild(row);
+        });
+    }
+
+    // -----------------------------
+    // FILE SIZE
+    // -----------------------------
+
+    function formatBytes(bytes) {
+        if (bytes === 0) {
+            return "0 B";
+        }
+
+        const units = [
+            "B",
+            "KB",
+            "MB",
+            "GB",
+            "TB"
+        ];
+
+        const index = Math.floor(
+            Math.log(bytes) / Math.log(1024)
+        );
+
+        return (
+            (
+                bytes /
+                Math.pow(1024, index)
+            ).toFixed(index === 0 ? 0 : 1) +
+            " " +
+            units[index]
+        );
+    }
+
+    // -----------------------------
+    // PASSWORD VISIBILITY
+    // -----------------------------
+
+    showPasswordButton.addEventListener(
+        "click",
+        () => {
+            const hidden =
+                passwordInput.type === "password";
+
+            passwordInput.type =
+                hidden ? "text" : "password";
+
+            confirmPasswordInput.type =
+                hidden ? "text" : "password";
+
+            showPasswordButton.textContent =
+                hidden ? "🙈" : "👁";
+        }
+    );
+
+    // -----------------------------
+    // PASSWORD VALIDATION
+    // -----------------------------
+
+    passwordInput.addEventListener(
+        "input",
+        updateButton
+    );
+
+    confirmPasswordInput.addEventListener(
+        "input",
+        updateButton
+    );
+
+    function updateButton() {
+        const hasFiles =
+            selectedFiles.length > 0;
+
+        const password =
+            passwordInput.value;
+
+        const confirmation =
+            confirmPasswordInput.value;
+
+        const validPassword =
+            password.length >= 8;
+
+        const passwordsMatch =
+            password === confirmation;
+
+        encryptButton.disabled = !(
+            hasFiles &&
+            validPassword &&
+            passwordsMatch
+        );
+    }
+
+    // -----------------------------
+    // STATUS
+    // -----------------------------
+
+    function showStatus(message, type) {
+        statusBox.textContent = message;
+        statusBox.className =
+            `status ${type}`;
+    }
+
+    // -----------------------------
+    // PROGRESS
+    // -----------------------------
+
+    function setProgress(percent, message) {
+        progressContainer.style.display = "block";
+        progressBar.style.width = `${percent}%`;
+        progressText.textContent = message;
+    }
+
+    // -----------------------------
+    // ENCRYPT ZIP
+    // -----------------------------
+
+    encryptButton.addEventListener(
+        "click",
+        async () => {
+            const password =
+                passwordInput.value;
+
+            const confirmation =
+                confirmPasswordInput.value;
+
+            if (selectedFiles.length === 0) {
+                showStatus(
+                    "Please select at least one file.",
+                    "error"
+                );
+                return;
+            }
+
+            if (password.length < 8) {
+                showStatus(
+                    "Your password must be at least 8 characters.",
+                    "error"
+                );
+                return;
+            }
+
+            if (password !== confirmation) {
+                showStatus(
+                    "The passwords do not match.",
+                    "error"
+                );
+                return;
+            }
+
+            let zipName =
+                zipNameInput.value.trim();
+
+            if (!zipName) {
+                zipName =
+                    "encrypted-files.zip";
+            }
+
+            if (
+                !zipName
+                    .toLowerCase()
+                    .endsWith(".zip")
+            ) {
+                zipName += ".zip";
+            }
+
+            encryptButton.disabled = true;
+            downloadButton.style.display = "none";
+
+            if (downloadUrl) {
+                URL.revokeObjectURL(downloadUrl);
+                downloadUrl = null;
+            }
+
+            try {
+                // Make sure zip.js loaded.
+                if (
+                    typeof zip === "undefined"
+                ) {
+                    throw new Error(
+                        "zip.js failed to load. Check your internet connection and reload the page."
+                    );
+                }
+
+                showStatus(
+                    "Preparing AES-256 encryption...",
+                    "info"
+                );
+
+                setProgress(
+                    0,
+                    "Starting..."
+                );
+
+                const writer =
+                    new zip.ZipWriter(
+                        new zip.BlobWriter(
+                            "application/zip"
+                        ),
+                        {
+                            password,
+                            encryptionStrength: 3,
+                            compressionMethod:
+                                zip.DEFLATE,
+                            level: 6
+                        }
+                    );
+
+                const totalBytes =
+                    selectedFiles.reduce(
+                        (total, file) =>
+                            total + file.size,
+                        0
+                    );
+
+                let completedBytes = 0;
+
+                for (
+                    let i = 0;
+                    i < selectedFiles.length;
+                    i++
+                ) {
+                    const file =
+                        selectedFiles[i];
+
+                    showStatus(
+                        `Encrypting ${file.name} (${i + 1} of ${selectedFiles.length})...`,
+                        "info"
+                    );
+
+                    await writer.add(
+                        file.name,
+                        new zip.BlobReader(
+                            file
+                        ),
+                        {
+                            password,
+                            encryptionStrength: 3,
+                            compressionMethod:
+                                zip.DEFLATE,
+                            level: 6,
+
+                            onprogress:
+                                (
+                                    current,
+                                    total
+                                ) => {
+                                    const overall =
+                                        completedBytes +
+                                        current;
+
+                                    const percent =
+                                        totalBytes > 0
+                                            ? Math.round(
+                                                (
+                                                    overall /
+                                                    totalBytes
+                                                ) * 100
+                                            )
+                                            : 0;
+
+                                    setProgress(
+                                        percent,
+                                        `Encrypting... ${percent}%`
+                                    );
+                                }
+                        }
+                    );
+
+                    completedBytes +=
+                        file.size;
+
+                    const percent =
+                        totalBytes > 0
+                            ? Math.round(
+                                (
+                                    completedBytes /
+                                    totalBytes
+                                ) * 100
+                            )
+                            : 100;
+
+                    setProgress(
+                        percent,
+                        `${i + 1} of ${selectedFiles.length} files encrypted`
+                    );
+                }
+
+                setProgress(
+                    100,
+                    "Finalizing encrypted ZIP..."
+                );
+
+                const blob =
+                    await writer.close();
+
+                downloadUrl =
+                    URL.createObjectURL(
+                        blob
+                    );
+
+                downloadButton.href =
+                    downloadUrl;
+
+                downloadButton.download =
+                    zipName;
+
+                downloadButton.textContent =
+                    `⬇️ Download ${zipName}`;
+
+                downloadButton.style.display =
+                    "block";
+
+                showStatus(
+                    "✅ Your ZIP has been successfully encrypted with AES-256.",
+                    "success"
+                );
+
+                setProgress(
+                    100,
+                    "Encryption complete!"
+                );
+
+            } catch (error) {
+                console.error(
+                    "Encryption error:",
+                    error
+                );
+
+                showStatus(
+                    "❌ Failed to create the ZIP: " +
+                    (
+                        error?.message ||
+                        "Unknown error"
+                    ),
+                    "error"
+                );
+
+                progressContainer.style.display =
+                    "none";
+
+            } finally {
+                updateButton();
+            }
+        }
+    );
+
+    // -----------------------------
+    // CLEANUP
+    // -----------------------------
+
+    window.addEventListener(
+        "beforeunload",
+        () => {
+            if (downloadUrl) {
+                URL.revokeObjectURL(
+                    downloadUrl
+                );
+            }
+        }
+    );
+
+    // Initial state.
+    updateButton();
+</script>
+
+</body>
+</html>
